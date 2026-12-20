@@ -1,0 +1,25 @@
+name: Send test alerts
+on:
+  schedule:
+    # Every hour, 8 AM to 10 PM US Eastern (UTC-5 in winter).
+    - cron: '0 13-23 * * *'
+    - cron: '0 0-3 * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+        working-directory: send
+      - run: node send.mjs
+        working-directory: send
+        env:
+          VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          SUBSCRIPTIONS: ${{ secrets.SUBSCRIPTIONS }}
